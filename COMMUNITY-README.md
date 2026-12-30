@@ -62,7 +62,7 @@
 | 编号 | 显卡 / 子系统 | 主板 / 系统 | 驱动版本 | DP 接口物理状态 | 结果摘要 | 报告链接 |
 |---|---|---|---|---|---|---|
 | 上游基准 | ASUS CMP 30HX (`1043:8805`) | MSI H81M-E33 / Win10 22H2 | 621.72 (`32.0.16.2172`) | **已焊接 DP J1** + 接 P2710R-PRO | ✅ 2K@120Hz 直出成功，`allOut=0xf00` | 上游 `docs/evidence/final-verify.txt` |
-| 001 | ASUS CMP 30HX (`1043:8805`) | ASUS TUF B550M-PLUS / Win11 26300 | 621.47 (`32.0.16.2147`) | **未焊接 DP 接口** | ⚠️ 无 Code 43、QDC 有 DP 逻辑目标，但 `allOut=0xf`、`conn=0x0`、Gen3 正常 | [`community/reports/sample-001-asus-win11-621.47.md`](community/reports/sample-001-asus-win11-621.47.md) |
+| 001 | ASUS CMP 30HX (`1043:8805`) | ASUS TUF B550M-PLUS / Win11 26300 | 621.47 (`32.0.16.2147`) | **未焊接 DP 接口** | ✅ 干净跑显示 EFI 且无 TDR 后 `allOut=0xf00`（同成功机掩码），Gen3 13+ GB/s；待焊接口接显示器实测出图 | [`community/reports/sample-001-asus-win11-621.47.md`](community/reports/sample-001-asus-win11-621.47.md) |
 
 ## 安全与隐私红线（请勿往仓库或 Issue 上传）
 - ❌ 完整的原厂 VBIOS `.rom` 文件（含板卡 EEPROM/序列号区域）或 `.efi` 二进制
