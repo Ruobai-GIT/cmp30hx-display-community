@@ -1,0 +1,36 @@
+﻿__pycache__/
+*.pyc
+*.pyo
+# generated outputs / private ROM dumps & EFI binaries
+*.rom
+*.bin
+*.efi
+*.EFI
+*.LOG
+*.log
+!scripts/*.py
+
+# personal backups & local diagnostic dumps (never commit)
+pre_backup/
+pre_backup_*/
+backup*/
+*.reg
+nvram*
+bcdedit*
+L*.txt
+s_*
+re_*
+re_*.*
+scratch_*
+check_*
+disasm_*
+trace_*
+xref_*
+inspect_*
+probe_*
+proper_display_ids.py
+runtime_vbios_*
+esp_dump_*
+*_diag.txt
+.task-report-*
+.rust-env/
