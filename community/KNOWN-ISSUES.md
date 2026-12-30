@@ -26,9 +26,23 @@ Get-PnpDeviceProperty -InstanceId $gpu.InstanceId -KeyName DEVPKEY_Device_Proble
 - `GSP Firmware Version: N/A`（已进入 CPU-RM legacy 模式），注册表 `EnableGpuFirmware=0`、`RmDisableGspLoad=1` 等 profile 键全部在。
 - Windows QDC 能看到 4 个外部显示目标（含 `0x7102`、`0x7103` 两个 `tech=10 DP_EXT`），但 NVAPI `GetAllOutputs` 返回 `0xf`，`GetAllDisplayIds` 返回 `-207`。
 
-**当前两种待证伪假设**：
-- H1：驱动版本差异（621.47 / Win11 vs 621.72 / Win10）导致 DCB 外部连接器识别路径不同。注意 `621.72` 在 NVIDIA 公版 CDN 标准路径上不存在，疑似 Windows Update / OEM 渠道版本，暂不建议使用来路不明的第三方安装包。
-- H2：DP 物理连接器及周边 HPD/AUX/I2C 电路未焊接，使驱动热插拔/端口探测时把这些口降级处理。参考机 `allOut=0xf00` 中未接显示器的另外 3 个口也在列表里，因此 `0xf` 与 `0xf00` 的差异**不能简单用“没接显示器”解释**。
+### 已验证根因（2026-12-31 07:01 干净重启实证）
+
+样本 001 在未焊接任何物理接口的条件下，于 `06:59` 通过一次性 `BootNext=Boot0003` 单独运行显示 EFI（不先跑老版 `CMP30HX.EFI`），并且**保持超频归零、开机后 0 次 TDR**，实测结果：
+
+- NVAPI `GetAllOutputs` **返回 `0xf00`**（`Out 0x100 / 0x200 / 0x400 / 0x800`），**与作者直出成功机的输出掩码完全一致**！
+- 未接显示器的 4 个口 EDID 返回 `-121`（作者机器上未接显示器的另外 3 个口也返回 `-121`，接上显示器的 `0x400` 才读到 EDID）。
+- 同时驱动为 `621.47 (32.0.16.2147)`、Windows 11、PCIe Gen3 x16 满速（H2D 13.09 / D2H 13.18 GB/s）。
+
+**因此推翻了先前“可能是 621.47 驱动不支持”的猜测**，确认 `allOut=0xf` 的根因是：
+1. **开机后发生 TDR 显卡硬件重置**（样本 001 首次开机后仅 2 分钟就发生了 `21:23:51 TDR`），硬件重置把 EFI 临时写入的显示引擎解锁状态清掉，退回到 `0xf`。
+2. **默认 `BootOrder` 第一位是老版 `CMP30HX.EFI`** 且自动重挂显示 EFI 的计划任务被禁用，导致正常重启时根本没有执行显示 EFI。
+
+**给测试者的实操建议**：
+- 测试前把显卡超频全部还原（核心/显存 +0），避免开机后 FurMark 或高负载触发 TDR。
+- 确认本次启动实际执行的是显示 EFI（检查 ESP 上 `\EFI\40HX\LOGS\` 最新日志时间戳是否为本次开机时间，且含 `HANDOFF_READY Full`）。
+- 把显示 EFI（`Boot0003`，`\EFI\30HX\BOOTX64.EFI`）放在 `BootOrder` 第一位，第二项放 Windows Boot Manager（`Boot0000`）兜底；不要串行跑两套 EFI。
+- 完成这些后如果 `allOut=0xf00` 仍未接显示器时报 `conn=0x0` / `Display Attached: No` 是正常的，下一步焊接 DP 物理接口并补齐 HPD/AUX 外围阻容即可验证实际出图。
 
 ## 3. PCIe 掉回 Gen1（显示为 1.0）与 TDR
 
