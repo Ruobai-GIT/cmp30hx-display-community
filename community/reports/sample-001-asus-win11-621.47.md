@@ -29,5 +29,12 @@
 - **启动持久化状态**：当前自动重挂 `BootNext` 的计划任务 `CMP30HX-DisplayBootNext` 处于 **Disabled** 状态（所以后续重启不会自动再跑显示 EFI，而 Gen3 任务正常启用）。本次结果中的 VBIOS 覆盖来自注册表 `0004`（在 Windows 驱动启动时加载），但显示引擎的 EFI 阶段状态在本轮系统运行期内来自上次 21:21 的开机交接。
 - **稳定性历史**：测试期间出现过 `nvlddmkm` TDR（含 FurMark OpenGL 超频负载期间），TDR 会使 PCIe 链路回到 Gen1，由 TDR 恢复任务拉回 Gen3 x16。
 
-### 初步分析
-在 VBIOS 覆盖、驱动 CPU-RM profile 与上一轮 EFI 显示交接都已到位的情况下，`DP_EXT` 逻辑目标已被 Windows 枚举，但 NVAPI 只给出低位掩码 `0xf`。尚不能区分是驱动版本（621.47 vs 621.72）还是 DP 物理接口/外围电路未焊接所致，欢迎有已焊接 DP 座子的朋友补充对照数据。
+### 后续更新（2026-12-31 07:01 干净重启后已突破至 `allOut=0xf00`）
+
+将超频全部还原为 `+0/+0` 后，通过一次性 `BootNext` 强制下一次启动单独执行显示 EFI（`Boot0003`），且本次开机后**未发生任何 TDR（`06:55` 后 0 条 TDR 事件）**，实测：
+
+- NVAPI `GetAllOutputs` = **`0xf00`**（`Out 0x100 / 0x200 / 0x400 / 0x800`），与作者成功直出机器的掩码**完全一致**。
+- 4 个口 EDID 返回 `-121`（未接显示器时的预期表现），`conn=0x0` / `active=0x0`，`Display Active=Disabled` 属未接物理显示器时的正常状态。
+- 驱动仍是 **`621.47`**、系统仍是 **Windows 11**，PCIe 实测 **H2D 13.09 / D2H 13.18 GB/s（Gen3 x16）**，无 Code 43。
+
+**结论**：621.47 驱动和当前 VBIOS/EFI 软件链路已能正确开放全部 4 个外部显示接口；此前 `allOut=0xf` 由“开机后 TDR 硬件重置清掉临时显示状态 + 默认启动顺序跑的是老版开核 EFI”共同造成。目前已将 `BootOrder` 固定为 `[Boot0003 (显示 EFI), Boot0000 (Windows Boot Manager)]`。下一步只需焊接 DP 母座并补齐 HPD/AUX 外围阻容、接上显示器做实体画面验证。
