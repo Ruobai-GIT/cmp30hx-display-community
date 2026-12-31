@@ -103,6 +103,10 @@ licenses/                          第三方许可证
    `powershell -ExecutionPolicy Bypass -File C:\ProgramData\cmp-display\verify_display.ps1`
    （看到 `VERIFICATION: PASS` 即成功）
 
+> **不想 clone 仓库？** 到 GitHub [Releases](https://github.com/Ruobai-GIT/cmp30hx-display-community/releases) 下载：
+> - `CMP30HX-Setup.exe`：独立图形版。即使单独放在下载目录，双击后也会自动下载完整安装包到 `C:\ProgramData\cmp-display\work\repo-package` 并继续安装；
+> - `CMP30HX-Setup-Package.zip`：离线完整包（源码 + 脚本 + 图形版），解压后双击里面的 `CMP30HX-Setup.exe` 即可。
+
 也可以把 `.rom` 直接拖到 `CMP30HX-Setup.exe` 图标上跳过自动查找。GUI 日志：`C:\ProgramData\cmp-display\work\setup-gui-*.log`。
 
 备选：双击 **`OneClick-Install.cmd`**（控制台版，同样自动提权/选文件/构建安装并询问是否重启；日志 `oneclick-*.log`）。

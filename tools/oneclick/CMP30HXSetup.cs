@@ -19,6 +19,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.IO.Compression;
+using System.Net;
 using System.Text;
 using System.Windows.Forms;
 
@@ -47,6 +49,9 @@ class MainForm : Form
     bool running;
     int exitCode = -1;
     StreamWriter logWriter;
+
+    const string PackageUrl = "https://github.com/Ruobai-GIT/cmp30hx-display-community/releases/latest/download/CMP30HX-Setup-Package.zip";
+    const string MainZipUrl = "https://github.com/Ruobai-GIT/cmp30hx-display-community/archive/refs/heads/main.zip";
 
     public MainForm(string[] args)
     {
@@ -160,6 +165,104 @@ class MainForm : Form
         return null;
     }
 
+    bool BootstrapRepoSource()
+    {
+        string target = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"cmp-display\work\repo-package");
+        try
+        {
+            if (Directory.Exists(target)) Directory.Delete(target, true);
+            Directory.CreateDirectory(target);
+        }
+        catch (Exception ex)
+        {
+            AppendLog("创建目录失败: " + ex.Message);
+            return false;
+        }
+
+        string[] urls = new string[] { PackageUrl, MainZipUrl };
+        string zip = Path.Combine(target, "package.zip");
+        bool ok = false;
+        try
+        {
+            ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
+        }
+        catch { }
+        foreach (string url in urls)
+        {
+            try
+            {
+                AppendLog("下载: " + url);
+                using (WebClient wc = new WebClient())
+                {
+                    wc.Headers.Add("User-Agent", "CMP30HX-Setup");
+                    wc.DownloadFile(url, zip);
+                }
+                if (File.Exists(zip) && new FileInfo(zip).Length > 1024)
+                {
+                    ok = true;
+                    break;
+                }
+            }
+            catch (Exception ex)
+            {
+                AppendLog("下载失败: " + ex.Message);
+            }
+        }
+        if (!ok)
+        {
+            AppendLog("无法下载完整安装包。");
+            return false;
+        }
+
+        try
+        {
+            AppendLog("正在解压完整安装包...");
+            using (ZipArchive archive = ZipFile.OpenRead(zip))
+            {
+                foreach (ZipArchiveEntry entry in archive.Entries)
+                {
+                    string rel = entry.FullName.Replace('/', '\\');
+                    if (string.IsNullOrEmpty(entry.Name)) continue;
+                    string full = Path.Combine(target, rel);
+                    string dir = Path.GetDirectoryName(full);
+                    if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                    entry.ExtractToFile(full, true);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            AppendLog("解压失败: " + ex.Message);
+            return false;
+        }
+
+        string[] candidates = new string[] { target, Path.Combine(target, "cmp30hx-display-community-main") };
+        foreach (string cand in candidates)
+        {
+            if (File.Exists(Path.Combine(cand, @"scripts\build_and_install.ps1")))
+            {
+                repoDir = cand;
+                AppendLog("完整安装包已就绪: " + repoDir);
+                return true;
+            }
+        }
+        try
+        {
+            foreach (string d in Directory.GetDirectories(target))
+            {
+                if (File.Exists(Path.Combine(d, @"scripts\build_and_install.ps1")))
+                {
+                    repoDir = d;
+                    AppendLog("完整安装包已就绪: " + repoDir);
+                    return true;
+                }
+            }
+        }
+        catch { }
+        AppendLog("压缩包里没有找到 scripts\\build_and_install.ps1。");
+        return false;
+    }
+
     string AutoFindVbios()
     {
         List<string> dirs = new List<string>();
@@ -206,9 +309,24 @@ class MainForm : Form
         string builder = FindRepoBuilder(repoDir);
         if (builder == null)
         {
+            statusLabel.Text = "正在下载完整安装包（当前目录没有 scripts\\build_and_install.ps1）...";
+            statusLabel.ForeColor = Color.FromArgb(0, 70, 160);
+            AppendLog("当前目录未找到 scripts\\build_and_install.ps1，正在下载完整安装包...");
+            Application.DoEvents();
+            if (!BootstrapRepoSource())
+            {
+                statusLabel.Text = "下载完整安装包失败，请检查网络或下载 CMP30HX-Setup-Package.zip";
+                statusLabel.ForeColor = Color.Firebrick;
+                AppendLog("请从 Releases 下载 CMP30HX-Setup-Package.zip，解压后双击里面的 CMP30HX-Setup.exe。");
+                return;
+            }
+            builder = FindRepoBuilder(repoDir);
+        }
+        if (builder == null)
+        {
             statusLabel.Text = "找不到 scripts\\build_and_install.ps1";
             statusLabel.ForeColor = Color.Firebrick;
-            AppendLog("请把 CMP30HX-Setup.exe 放在本仓库根目录（和 OneClick-Install.cmd 同一个文件夹）再运行。");
+            AppendLog("请把 CMP30HX-Setup.exe 放在本仓库根目录（和 OneClick-Install.cmd 同一个文件夹）再运行，或下载 CMP30HX-Setup-Package.zip。");
             AppendLog("当前目录: " + repoDir);
             return;
         }

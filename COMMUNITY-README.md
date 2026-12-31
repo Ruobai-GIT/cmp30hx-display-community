@@ -34,6 +34,7 @@
 ### 安装与自检
 按照上游原始脚本和说明操作（见根目录 [`README.md`](README.md) 与 `scripts/README.md`）：
 - 一键安装：`OneClick-Install.cmd` 或 `CMP30HX-Setup.exe`
+- 不想 clone 仓库：到 [Releases](https://github.com/Ruobai-GIT/cmp30hx-display-community/releases) 下载 `CMP30HX-Setup.exe`（独立图形版，会自动拉取完整安装包）或 `CMP30HX-Setup-Package.zip`（离线完整包，解压后双击 `CMP30HX-Setup.exe`）
 - 回滚卸载（恢复原状）：
   ```powershell
   powershell -ExecutionPolicy Bypass -File .\scripts\uninstall_display.ps1

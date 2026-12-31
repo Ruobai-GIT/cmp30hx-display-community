@@ -4,6 +4,13 @@
 CMP 30HX display unlock. It is built from `CMP30HXSetup.cs` + `app.manifest`
 with the built-in .NET Framework 4 C# compiler (no SDK, no extra runtime).
 
+> **Releases 下载版**：GitHub Releases 里的 `CMP30HX-Setup.exe` 是**独立可运行版**。
+> 如果把它单独下载到任意文件夹（旁边没有 `scripts\build_and_install.ps1`），双击后它会自动下载
+> `CMP30HX-Setup-Package.zip`（或仓库 main 源码包）到
+> `C:\ProgramData\cmp-display\work\repo-package` 并继续安装；不需要先手动 clone 仓库。
+> 离线或需要固定版本时，请下载同一个 Release 的 `CMP30HX-Setup-Package.zip`，解压后双击里面的
+> `CMP30HX-Setup.exe`。
+
 ## What it does when you double-click it
 
 1. UAC prompt (`requireAdministrator` manifest).
@@ -35,8 +42,9 @@ are downloaded on first run.
 
 ```powershell
 C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /optimize+ ^
-  /target:winexe /win32manifest:app.manifest ^
+  /target:winexe /win32manifest:app.manifest /codepage:65001 ^
   /r:System.Windows.Forms.dll /r:System.Drawing.dll ^
+  /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll ^
   /out:..\..\CMP30HX-Setup.exe CMP30HXSetup.cs
 ```
 
