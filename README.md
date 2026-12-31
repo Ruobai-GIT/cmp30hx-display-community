@@ -94,18 +94,20 @@ licenses/                          第三方许可证
 `C:\ProgramData\cmp-display`（Rust 工具链同样自动安装）。
 先用 GPU-Z 点 “Save BIOS” 保存一份原厂 VBIOS（`*.rom`）。
 
-**推荐：双击仓库根目录的 `CMP30HX-Setup.exe`**（图形界面，SmartScreen 提示时点“更多信息 → 仍要运行”）
-1. UAC 点“是”
-2. 程序会自动在 exe 同目录/上级目录/桌面/文档/下载里找 `*30hx*.rom` / `*90.16.58*.rom`（找到就直接用，不用选）；找不到或找到多个才弹文件框
-3. 窗口里实时显示构建/安装日志，约 1 分钟（首次会下载 Rust 工具链/输入，可能几分钟）
-4. 完成后变绿显示 **安装完成**，点 **立即重启** 即可；失败会显示原因和“打开日志文件”
-5. 重启后自检：
+**图形安装：双击仓库根目录的 `CMP30HX-Setup.exe`**，核对来源后批准管理员权限。打开窗口不会自动安装。
+
+> **v1.1.0 组合版**默认勾选 [Rommel v1.1 桥接](tools/rommel-display/)，取消勾选则仅安装显示方案。组合启动链尚未实机重启验证，请准备备用显示输出和恢复手段。首次不要勾选持久化：`BootNext` 只指定下一次启动，**不会自动撤销**写入的 EFI 文件、注册表和计划任务。显示任务随后可重新指向仅显示 EFI。
+
+1. 选择功能后点 **开始安装**；Rommel 的 ReBAR、媒体、TPC、EFI 内 Gen3 和持久化 BootOrder 均默认关闭。
+2. 自动查找 VBIOS，找不到时弹出文件框；窗口实时显示安装日志。
+3. 成功后可选择稍后重启或主动立即重启；失败提示会区分显示解锁阶段与桥接阶段。
+4. 重启后自检：
    `powershell -ExecutionPolicy Bypass -File C:\ProgramData\cmp-display\verify_display.ps1`
-   （看到 `VERIFICATION: PASS` 即成功）
+   （`VERIFICATION: PASS` 表示显示自检通过，不代表所有 Rommel 选项均已生效。）
 
 > **不想 clone 仓库？** 到 GitHub [Releases](https://github.com/Ruobai-GIT/cmp30hx-display-community/releases) 下载：
-> - `CMP30HX-Setup.exe`：独立图形版。即使单独放在下载目录，双击后也会自动下载完整安装包到 `C:\ProgramData\cmp-display\work\repo-package` 并继续安装；
-> - `CMP30HX-Setup-Package.zip`：离线完整包（源码 + 脚本 + 图形版），解压后双击里面的 `CMP30HX-Setup.exe` 即可。
+> - `CMP30HX-Setup.exe`：独立图形版。单独下载时，点“开始安装”后会拉取配套安装包到 `C:\ProgramData\cmp-display\work\repo-package` 并继续安装；
+> - `CMP30HX-Setup-Package.zip`：完整包（源码 + 脚本 + 图形版），解压后运行根目录 `CMP30HX-Setup.exe`。首次构建仍需联网；不含 Rommel 二进制，桥接脚本会查找或下载官方 v1.1 并校验 SHA-256。
 
 也可以把 `.rom` 直接拖到 `CMP30HX-Setup.exe` 图标上跳过自动查找。GUI 日志：`C:\ProgramData\cmp-display\work\setup-gui-*.log`。
 
@@ -153,7 +155,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install_display.ps1 `
 powershell -ExecutionPolicy Bypass -File C:\ProgramData\cmp-display\verify_display.ps1
 ```
 
-6. 回滚：`scripts\uninstall_display.ps1` 后重启。
+6. 回滚：若安装了桥接，先以管理员身份运行 `tools\rommel-display\Uninstall-RommelDisplayBridge.ps1`。如需同时卸载显示方案，再运行 `scripts\uninstall_display.ps1` 后重启。
 
 安装器做的事：复制 EFI 到 `<ESP>\EFI\30HX\BOOTX64.EFI`；用你的原厂 VBIOS
 生成 `30hx-display-override-final.rom`（sha `585ecb87…`）；备份并设置 GPU

@@ -34,7 +34,11 @@ BootNext / BootOrder
   `C:\ProgramData\cmp-display\rommel-bridge\CMP30HXUnlocker-v1.1.exe` 后再校验；
   `-PlanOnly` 只做只读预览，不会下载或写盘。
 
-## 前提条件
+## 图形版入口
+
+从 [Releases](https://github.com/Ruobai-GIT/cmp30hx-display-community/releases) 下载 v1.1.0 组合图形版，保留“同时安装 Rommel v1.1”并点 **开始安装**。安装器会先安装显示方案，再调用本目录的桥接脚本，无需手动重复安装。**组合启动链为实验性，尚未实机重启验证。** 首次保留一次性启动，勿勾选持久化。一次性只指启动选择，不代表自动回滚文件、配置或任务。
+
+## 手动运行桥接脚本的前提条件
 
 1. **已安装本仓库的显示解锁**：ESP 上存在 `\EFI\30HX\BOOTX64.EFI`，并且 Windows 注册表里
    已有 CMP 30HX 的显示 profile（`vbios` 327168 字节 + `EnableGpuFirmware=0` +

@@ -33,9 +33,9 @@
 
 ### 安装与自检
 按照上游原始脚本和说明操作（见根目录 [`README.md`](README.md) 与 `scripts/README.md`）：
-- 一键安装：`OneClick-Install.cmd` 或 `CMP30HX-Setup.exe`
-- 不想 clone 仓库：到 [Releases](https://github.com/Ruobai-GIT/cmp30hx-display-community/releases) 下载 `CMP30HX-Setup.exe`（独立图形版，会自动拉取完整安装包）或 `CMP30HX-Setup-Package.zip`（离线完整包，解压后双击 `CMP30HX-Setup.exe`）
-- 回滚卸载（恢复原状）：
+- [Releases](https://github.com/Ruobai-GIT/cmp30hx-display-community/releases) 提供 `CMP30HX-Setup.exe`（点“开始安装”后下载配套包）和 `CMP30HX-Setup-Package.zip`（完整包，首次构建仍需联网）。
+- [组合图形版](tools/oneclick/) 默认勾选 Rommel v1.1 桥接，尚未实机重启验证。首次保持持久化和额外功能关闭：一次性 `BootNext` 只控制下次启动，不会自动还原文件和系统配置。取消桥接或使用 `OneClick-Install.cmd` 则只安装显示方案。
+- 如已安装桥接，先按下文回滚桥接；若还要卸载显示方案，再运行：
   ```powershell
   powershell -ExecutionPolicy Bypass -File .\scripts\uninstall_display.ps1
   ```
