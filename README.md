@@ -77,6 +77,7 @@ scripts/
 tools/
   oneclick/CMP30HXSetup.cs         双击 GUI 安装程序源码（+ app.manifest，csc 编译为根目录 CMP30HX-Setup.exe）
   gen3set/Gen3Set.cs               PCIe Gen3 链路设置器（RM BUS_SET_PCIE_SPEED，csc 编译，SYSTEM 开机任务）
+  rommel-display/                  可选桥接：Rommel CMP 30HX Unlocker v1.1 -> 本仓库 NOFLR 显示 EFI（运行时校验官方 exe，不分发二进制）
 docs/
   FINDINGS.md                      根因与实验结论（WPR 落点、payload、ROM 校验和等）
   evidence/final-verify.txt        最终验证输出
@@ -209,7 +210,7 @@ Boot Manager 优先）；安装完自动跑一次自检（`-SkipVerify` 可跳�
 
 | 项目 | 做什么 | 与本仓库的关系 |
 |---|---|---|
-| [rommel193911-sudo/cmp30hx-unlocker](https://github.com/rommel193911-sudo/cmp30hx-unlocker) | “CMP 30HX Unlocker v1.1”：易失 UEFI 解锁 + Windows GUI 工具：PCIe 3.0 x16、NVDEC0/NVENC0、可选 8 GiB ReBAR、可选 24 SM TPC；不刷 VBIOS/OTP | 不做显示解锁。其 `CMP30HXUnlocker.exe --set-gen 3 --wait 30` 开机任务机制与本仓库 `CMP30HX-Gen3Speed`（`tools/gen3set/Gen3Set.cs`）相同；安装器会禁用它的旧任务 `CMP30HX-PCIe-Speed` |
+| [rommel193911-sudo/cmp30hx-unlocker](https://github.com/rommel193911-sudo/cmp30hx-unlocker) | “CMP 30HX Unlocker v1.1”：易失 UEFI 解锁 + Windows GUI 工具：PCIe 3.0 x16、NVDEC0/NVENC0、可选 8 GiB ReBAR、可选 24 SM TPC；不刷 VBIOS/OTP | 原包不做显示解锁，但可通过本仓库 [`tools/rommel-display/`](tools/rommel-display/) 的可选桥接脚本与 NOFLR 显示 EFI 串成一条启动链（运行时校验官方 exe，不再分发其二进制）。其旧任务 `CMP30HX-PCIe-Speed` 由本仓库 `CMP30HX-Gen3Speed`（`tools/gen3set/Gen3Set.cs`）取代 |
 | [pw066750-dotcom/cmp30hx-tu116-unlock](https://github.com/pw066750-dotcom/cmp30hx-tu116-unlock) | ASUS CMP 30HX TU116 易失 fuse-shadow 实验：24 SM、NVDEC/NVENC、Gen2；明确注明 *display not unlocked* | 前作；本仓库在其基础上继续做显示解锁 |
 | [ngthaihoc/CMP30HXmodtoGEN2](https://github.com/ngthaihoc/CMP30HXmodtoGEN2) | 仿 CMP40HX-Unlock，将 30HX 改到/限制在 Gen2 以兼容驱动 | 与显示解锁无关 |
 | [e1magic/cmp30hx-cmp40hx-cmp50hx-unlock](https://github.com/e1magic/cmp30hx-cmp40hx-cmp50hx-unlock) | 30HX/40HX/50HX 的 PLM/SPEED/PCIe Gen2 解锁实验 | 实验性，非显示 |
@@ -220,6 +221,27 @@ Boot Manager 优先）；安装完自动跑一次自检（`-SkipVerify` 可跳�
 | [Cyridd/cmpunlocker](https://github.com/Cyridd/cmpunlocker) | CMP 40HX（TU106）解锁：Rust EFI、`40hxcore` RM escape 工具、Gen3 任务 | 本仓库 EFI 补丁的基线；`tools/gen3set` 的 RM escape 协议参考其 MIT 代码 |
 | [cat3399/cmp40hx-display-unlock](https://github.com/cat3399/cmp40hx-display-unlock) | CMP 40HX 显示输出解锁研究（显示 fuse 影子、注册表显示 profile 等） | 本仓库 30HX 显示/NOFLR 方案与 VBIOS 覆盖表的研究基础 |
 
+### 与 Rommel CMP 30HX Unlocker v1.1 的桥接（可选）
+
+本仓库新增 [`tools/rommel-display/`](tools/rommel-display/) 可选桥接工具，把第三方
+[rommel193911-sudo/cmp30hx-unlocker](https://github.com/rommel193911-sudo/cmp30hx-unlocker)
+（v1.1，作者 **rommel193911**）与本仓库的 NOFLR 显示解锁 EFI 串成：
+
+```text
+BootNext/BootOrder -> \EFI\CMP30HX\CMP30HX.EFI (Rommel v1.1)
+  -> tx.ini chain_target = \EFI\30HX\BOOTX64.EFI (本仓库显示 EFI)
+  -> Windows
+```
+
+- 本仓库**不包含也不分发** Rommel 二进制；脚本在运行时校验官方
+  `CMP30HXUnlocker-v1.1.exe` 的 SHA-256 并提取 `payload/*`，只写 ESP/启动项。
+- 默认写入静默 `tx.ini`，默认关闭 Rommel 的 `tu116-*.txt` 标记（显示 EFI 自身已清
+  NVDEC/NVENC 影子并解锁健康 TPC；`tu116-gen3.txt` 的 Gen3 后 FLR 路径可能与 NOFLR 设计冲突），
+  Gen3 继续用 `CMP30HX-Gen3Speed` 任务。
+- 默认只设置一次性 `BootNext` 供首次测试；确认正常后用 `-PersistInBootOrder` 固化。
+  支持 `-PlanOnly` 只读预览、备份和 `Uninstall-RommelDisplayBridge.ps1` 回滚。
+- 详情、参数和限制见 [`tools/rommel-display/README.md`](tools/rommel-display/README.md)。
+
 ## 许可与致谢
 
 Top-level license: GPL-2.0（与旧仓库一致，见 `LICENSE`）。详见
@@ -228,7 +250,10 @@ Top-level license: GPL-2.0（与旧仓库一致，见 `LICENSE`）。详见
 [physicsdolphin/nv-uefi-unlocker](https://github.com/physicsdolphin/nv-uefi-unlocker)
 的 V67 语法/资产链路、[cat3399/cmp40hx-display-unlock](https://github.com/cat3399/cmp40hx-display-unlock)
 与 [cat3399 等作者的 40HX 显示研究](https://github.com/cat3399/cmp40hx-display-unlock)、
-以及本机前作 `cmp30hx-tu116-unlock`。
+以及本机前作 `cmp30hx-tu116-unlock`。同时感谢
+[rommel193911-sudo/cmp30hx-unlocker](https://github.com/rommel193911-sudo/cmp30hx-unlocker)
+（作者 **rommel193911**）发布 CMP 30HX Unlocker v1.1；该仓库未声明开源许可证，
+本仓库只提供运行时校验/桥接脚本，不分发其二进制。
 
 ---
 
@@ -255,3 +280,11 @@ GB/s H2D/D2H with a 256 MiB round-trip PASS. (`SET_PCIE_SPEED(3)` from an
 already-Gen2 link can return `0x40 INVALID_STATE`; the task retries for 30 s
 and runs again on the next boot.) See `docs/evidence/pcie-gen3-verify.txt` and
 `docs/FINDINGS.md` section 9.
+
+Optional integration: `tools/rommel-display/` contains a bridge installer that
+combines **rommel193911/cmp30hx-unlocker v1.1** (volatile Gen3/video/ReBAR/TPC
+unlock) with this repository's NOFLR display EFI via a `tx.ini` chain. It does
+not redistribute Rommel binaries: it verifies the official exe SHA-256 at run
+time, backs up the ESP, and supports read-only `-PlanOnly` preview and rollback.
+Thanks to rommel193911 and the upstream projects credited in
+`THIRD_PARTY_NOTICES.md`.

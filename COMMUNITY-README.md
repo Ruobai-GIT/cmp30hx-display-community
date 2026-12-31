@@ -40,6 +40,28 @@
   ```
   然后重启电脑。
 
+#### 可选：叠加 Rommel CMP 30HX Unlocker v1.1
+
+如果想同时使用第三方 [rommel193911-sudo/cmp30hx-unlocker](https://github.com/rommel193911-sudo/cmp30hx-unlocker)
+（作者 **rommel193911**，PCIe Gen3 / 视频引擎 / ReBAR / TPC 易失解锁）和本仓库的 NOFLR
+显示解锁，可使用 [`tools/rommel-display/`](tools/rommel-display/) 的桥接脚本。**本仓库不包含
+也不分发 Rommel 二进制**，脚本会在运行时校验官方 `CMP30HXUnlocker-v1.1.exe` 的 SHA-256。
+
+```powershell
+# 只读预览（不改 ESP/注册表/任务/NVRAM）
+powershell -ExecutionPolicy Bypass -File .\tools\rommel-display\Install-RommelDisplayBridge.ps1 `
+    -PlanOnly -UnlockerExe <path>\CMP30HXUnlocker-v1.1.exe -EspDrive R:
+# 一次性 BootNext 测试
+powershell -ExecutionPolicy Bypass -File .\tools\rommel-display\Install-RommelDisplayBridge.ps1 `
+    -UnlockerExe <path>\CMP30HXUnlocker-v1.1.exe -EspDrive R:
+# 回滚
+powershell -ExecutionPolicy Bypass -File .\tools\rommel-display\Uninstall-RommelDisplayBridge.ps1 -EspDrive R:
+```
+
+默认只设一次性 `BootNext`，不会覆盖 `BootOrder`；确认正常后再考虑 `-PersistInBootOrder`。
+默认关闭 Rommel 的 `tu116-*.txt`（原因、全部开关和限制见
+[`tools/rommel-display/README.md`](tools/rommel-display/README.md)）。
+
 ### 提交测试结果（最重要！）
 1. 运行只读采集脚本（**不会修改系统/显卡/EFI/注册表**）：
    - 双击 `community\Collect-DisplayReport.cmd`，或执行：

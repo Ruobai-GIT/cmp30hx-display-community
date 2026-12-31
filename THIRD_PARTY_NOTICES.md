@@ -52,6 +52,26 @@ It builds on work released by others; their licenses remain in force.
   third-party "CMP30HX Unlocker v1.1" package, which is not redistributed
   here.
 
+## rommel193911-sudo/cmp30hx-unlocker (author: rommel193911)
+
+- <https://github.com/rommel193911-sudo/cmp30hx-unlocker> — "CMP 30HX
+  Unlocker v1.1" (volatile UEFI unlock for PCIe Gen3, NVDEC/NVENC, optional
+  8 GiB ReBAR and TPC unlock). Thanks to **rommel193911** for publishing the
+  tool.
+- The repository at the time of writing contains only `README.md`,
+  `SHA256SUMS.txt` and the binary GitHub Release asset; no source code or
+  open-source license is declared there. No license is asserted by this
+  project for Rommel's binaries.
+- **No Rommel binary is redistributed in this repository.** The optional
+  bridge under `tools/rommel-display/` only downloads or reads the official
+  `CMP30HXUnlocker-v1.1.exe` at run time, verifies its SHA-256
+  (`05ce48fceea1598ab70f6c10906c23b77ce4adccd34b6ca9972e7ff14b9431e0`),
+  and extracts the `payload/*` files for the local user.
+- Rommel's own README credits [nv-uefi-unlocker](https://github.com/nv-uefi-unlocker),
+  [Cyridd/cmpunlocker](https://github.com/Cyridd/cmpunlocker),
+  [dartraiden/NVIDIA-patcher](https://github.com/dartraiden/NVIDIA-patcher)
+  and TechPowerUp (GPU-Z); those credits are repeated here as well.
+
 ## Calibration data
 
 - `vbios/build_30hx_display_vbios.py` embeds small display calibration
